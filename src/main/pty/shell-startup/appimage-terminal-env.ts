@@ -51,16 +51,27 @@ export function envWithoutAppImageRuntime(env: NodeJS.ProcessEnv): Record<string
   return copy
 }
 
-export function removeAppImageRuntimeEnv(env: NodeJS.ProcessEnv): void {
+export type RemoveAppImageRuntimeEnvOptions = {
+  // Set false when XDG_DATA_DIRS came from an explicit caller override rather than AppRun.
+  stripAppRunXdgDataDirsSuffix?: boolean
+}
+
+export function removeAppImageRuntimeEnv(
+  env: NodeJS.ProcessEnv,
+  options: RemoveAppImageRuntimeEnvOptions = {}
+): void {
   if (process.platform !== 'linux' || (!env.APPIMAGE && !env.APPDIR && !env.ARGV0)) {
     return
   }
+
+  const { stripAppRunXdgDataDirsSuffix = true } = options
 
   // Exported ARGV0 makes zsh invoke host commands under the AppImage name.
   const appDir = normalizeAppDir(env.APPDIR)
   if (appDir) {
     const xdgDataDirs = env.XDG_DATA_DIRS
     if (
+      stripAppRunXdgDataDirsSuffix &&
       xdgDataDirs?.startsWith(`${appDir}/`) &&
       xdgDataDirs.endsWith(APPRUN_XDG_DATA_DIRS_SUFFIX)
     ) {

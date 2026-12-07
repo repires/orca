@@ -75,7 +75,9 @@ export function buildInheritedLocalPtyEnvironment(
   removeUnspecifiedPaneIdentityEnv(spawnEnv, explicitEnv)
   stampInheritedTmuxEnv(spawnEnv, explicitEnv)
   stripPiProcessOwnerEnv(spawnEnv)
-  removeAppImageRuntimeEnv(spawnEnv)
+  removeAppImageRuntimeEnv(spawnEnv, {
+    stripAppRunXdgDataDirsSuffix: explicitEnv?.XDG_DATA_DIRS === undefined
+  })
   removeChromiumDisabledSessionBus(spawnEnv)
   removeInheritedNoColor(spawnEnv)
   stripInheritedAgentSessionEnv(spawnEnv, { launchEnv: explicitEnv, envToDelete })
